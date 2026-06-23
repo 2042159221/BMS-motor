@@ -1,0 +1,26 @@
+{
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.exportCompileCommandsFile": true,
+    "cmake.pinnedCommands": [
+        "cmake.configure",
+        "cmake.build",
+        "cmake.cleanRebuild",
+        "workbench.action.tasks.runTask"
+    ],
+    "cmake.options.advanced": {
+        "build": {
+            "statusBarVisibility": "compact"
+        },
+        "configure": {
+            "statusBarVisibility": "compact"
+        },
+        "configurePreset": {
+            "statusBarVisibility": "compact"
+        },
+        "buildPreset": {
+            "statusBarVisibility": "compact"
+        }
+    }
+}
