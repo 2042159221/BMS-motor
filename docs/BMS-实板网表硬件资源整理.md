@@ -48,8 +48,8 @@ source:
 | 17 | `PA7` | `LORA_MOSI` | LoRa SPI MOSI | SPI1 MOSI |
 | 18 | `PB0` | `LORA_RST` | LoRa 复位 | 上电时序 |
 | 19 | `PB1` | `LORA_BUSY` | LoRa Busy | 发送前轮询/中断 |
-| 21 | `PB10` | `SCL` | I2C SCL | BQ769、OLED、EEPROM 共线 |
-| 22 | `PB11` | `SDA` | I2C SDA | 需要总线仲裁和超时恢复 |
+| 21 | `PB10` | `SCL` | I2C2 SCL | BQ769、OLED、EEPROM 共线 |
+| 22 | `PB11` | `SDA` | I2C2 SDA | 需要总线仲裁和超时恢复 |
 | 25 | `PB12` | `ALERT` | BQ769 告警 | 建议外部中断或轮询结合 |
 | 30 | `PA9` | `UART1_TX` | 调试串口 TX | P2 排针引出 |
 | 31 | `PA10` | `UART1_RX` | 调试串口 RX | P2 排针引出 |

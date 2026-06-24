@@ -9,7 +9,8 @@
 #ifndef BOARD_PINS_H
 #define BOARD_PINS_H
 
-#include "main.h"   /* CubeMX 自动声明的引脚宏（如 LED_GPIO_Port） */
+#include "main.h"   /* CubeMX 自动声明的引脚宏（如 BQ769_WAKEUP_Pin） */
+#include "i2c.h"    /* CubeMX 自动声明的 hi2c2 */
 
 /* ----------------------------------------------------------------
  * UART
@@ -17,10 +18,21 @@
 #define BOARD_DEBUG_UART        huart1   /* 由 CubeMX 在 usart.c 中声明 */
 
 /* ----------------------------------------------------------------
- * 下列模块在 CubeMX 中尚未启用，预留位置；
- * 当 CubeMX 后续打开 I2C1/CAN/SPI1 时补齐：
- *   BOARD_BQ76920_I2C / BOARD_OLED_I2C / BOARD_EEPROM_I2C
- *   BOARD_CAN_HANDLE / BOARD_LORA_SPI
+ * I2C2: BQ76920 / OLED / M24C02 共线于 PB10/PB11
  * ---------------------------------------------------------------- */
+#define BOARD_I2C_SHARED_HANDLE     hi2c2
+#define BOARD_BQ76920_I2C           BOARD_I2C_SHARED_HANDLE
+#define BOARD_OLED_I2C              BOARD_I2C_SHARED_HANDLE
+#define BOARD_EEPROM_I2C            BOARD_I2C_SHARED_HANDLE
+
+#define BOARD_BQ76920_ADDR_7B       0x08U
+#define BOARD_OLED_ADDR_7B          0x3CU
+#define BOARD_EEPROM_ADDR_7B        0x50U
+
+/* ----------------------------------------------------------------
+ * BQ76920 wake/TS1 assist GPIO
+ * ---------------------------------------------------------------- */
+#define BOARD_BQ76920_WAKE_GPIO_Port    BQ769_WAKEUP_GPIO_Port
+#define BOARD_BQ76920_WAKE_Pin          BQ769_WAKEUP_Pin
 
 #endif /* BOARD_PINS_H */

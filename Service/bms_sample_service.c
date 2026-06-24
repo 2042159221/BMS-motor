@@ -1,6 +1,6 @@
 /**
  * @file bms_sample_service.c
- * @brief 阶段 1：BQ76920 stub 时使用占位数据维护快照；快照通过 mutex 保护。
+ * @brief BQ76920 sampling orchestration and snapshot update.
  */
 #include "bms_sample_service.h"
 #include "bsp_time.h"
@@ -17,6 +17,29 @@
 static bms_snapshot_t    s_snap;
 static bms_fault_state_t s_fault;
 static SemaphoreHandle_t s_mutex;
+
+static bms_fault_flags_t fault_flags_from_sys_stat(uint8_t sys_stat)
+{
+    bms_fault_flags_t flags = BMS_FAULT_NONE;
+
+    if ((sys_stat & BQ_SYS_STAT_OV) != 0U) {
+        flags |= BMS_FAULT_OV;
+    }
+    if ((sys_stat & BQ_SYS_STAT_UV) != 0U) {
+        flags |= BMS_FAULT_UV;
+    }
+    if ((sys_stat & BQ_SYS_STAT_OCD) != 0U) {
+        flags |= BMS_FAULT_OCD;
+    }
+    if ((sys_stat & BQ_SYS_STAT_SCD) != 0U) {
+        flags |= BMS_FAULT_SCD;
+    }
+    if ((sys_stat & (BQ_SYS_STAT_DEVICE_XREADY | BQ_SYS_STAT_OVRD_ALERT)) != 0U) {
+        flags |= BMS_FAULT_INTERNAL;
+    }
+
+    return flags;
+}
 
 bms_error_t bms_sample_service_init(void)
 {
@@ -46,6 +69,7 @@ bms_error_t bms_sample_service_step(void)
         local.temp_dc      = raw.temp_dc;
         local.chg_enabled  = raw.chg_on;
         local.dsg_enabled  = raw.dsg_on;
+        local.fault_flags  = fault_flags_from_sys_stat(raw.sys_stat);
         local.valid        = true;
 
         /* 平均电压 -> SOC（阶段 2 再考虑温度补偿与库仑积分） */
@@ -53,12 +77,16 @@ bms_error_t bms_sample_service_step(void)
         for (unsigned i = 0; i < BOARD_CELL_COUNT; ++i) sum += local.cell_mv[i];
         local.soc = bms_soc_from_ocv((millivolt_t)(sum / BOARD_CELL_COUNT), local.temp_dc);
     } else {
-        /* 阶段 1：BQ76920 stub 不可读，保留无效快照以便上层日志识别 */
         local.valid = false;
         local.fault_flags = BMS_FAULT_AFE_COMM;
     }
 
-    bms_fault_flags_t cur = bms_protection_evaluate(&local);
+    bms_fault_flags_t cur = local.fault_flags;
+    if (local.valid) {
+        cur |= bms_protection_evaluate(&local);
+    } else {
+        cur |= BMS_FAULT_AFE_COMM;
+    }
     bms_fault_update(&s_fault, cur, local.timestamp_ms);
     local.fault_flags = s_fault.latched;
 

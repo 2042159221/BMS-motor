@@ -1,0 +1,30 @@
+void Int_BQ7692_LoadBatSOC(void)
+{
+
+    float sum = 0;
+    for (size_t i = 0; i < 5; i++)
+    {
+        cell_soc[i] = Com_BQ769_GetSocByVol(cell_voltage_v[i] * 1000);
+        sum += cell_soc[i];
+    }
+    bat_soc = sum / 5; // 拿每个电池的soc的均值 当作整个电池组的百分比的
+    // 根据温度对soc进行修正
+    if (bat_temperature >= 0 && bat_temperature <= 40)
+    {
+        bat_soc = bat_soc * (1 + (-0.005) * (bat_temperature - 25));
+    }
+    else if (bat_temperature < 0)
+    {
+        bat_soc = bat_soc * (1 + (-0.005) * (0 - 25) + (-0.005 + 0.002) * (bat_temperature - 0));
+    }
+    else if (bat_temperature > 40)
+    {
+        bat_soc = bat_soc * (1 + (-0.005) * (40 - 25) + (-0.005 - 0.003) * (bat_temperature - 40));
+    }
+
+    printf("bat_soc:%f\r\n", bat_soc);
+
+    uint8_t bq_data;
+    Int_BQ769_Read(BQ_SYS_CTRL2, &bq_data, 1);
+    printf("sysctrl2....:%02x \n", bq_data);
+}

@@ -9,7 +9,12 @@
 
 /* ---- 电池组拓扑 -------------------------------------------------- */
 #define BOARD_CELL_COUNT                 5U      /* 5S */
-#define BOARD_SHUNT_RESISTOR_MICRO_OHM   2000U   /* 2 mΩ（占位，按实板修正） */
+#define BOARD_SHUNT_RESISTOR_MICRO_OHM   5000U   /* 5 mΩ */
+
+/* ---- TS1 外部 NTC：MF52A103F3950 -------------------------------- */
+#define BOARD_NTC_R25_OHM                10000U
+#define BOARD_NTC_BETA_K                 3950U
+#define BOARD_NTC_REF_MV                 3300U
 
 /* ---- 默认保护阈值（mV / mA / 0.1°C），由 Domain 层进一步加载 ------ */
 #define BOARD_CELL_OV_MV_DEFAULT         4250U

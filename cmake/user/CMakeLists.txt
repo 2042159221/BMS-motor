@@ -21,6 +21,7 @@ set(BMS_USER_SOURCES
     ${USER_ROOT}/BSP/bsp_gpio.c
 
     ${USER_ROOT}/Device/BQ769/bq76920.c
+    ${USER_ROOT}/Device/BQ769/bq76920_regs.c
     ${USER_ROOT}/Device/OLED/oled_display.c
 
     ${USER_ROOT}/Domain/bms_protection.c

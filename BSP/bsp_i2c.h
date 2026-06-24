@@ -2,9 +2,8 @@
  * @file    bsp_i2c.h
  * @brief   I2C Port：BQ76920 / OLED / EEPROM 共线时的唯一入口。
  *
- * 阶段 1 状态：CubeMX 未启用 I2C，本接口仍为占位。
- * 初始化会建立互斥体，但返回 BMS_ERR_NOT_READY；真正启用 I2C 后再切到 BMS_OK。
- * 启用 I2C 后只需在 .c 中替换为 HAL_I2C_*。
+ * 当前实现：I2C2/PB10/PB11 真实 HAL 阻塞传输，带 FreeRTOS mutex 与超时。
+ * PEC/CRC 不在 BSP 层处理，由具体器件驱动负责。
  */
 #ifndef BSP_I2C_H
 #define BSP_I2C_H
@@ -18,6 +17,8 @@ extern "C" {
 #endif
 
 bms_error_t bsp_i2c_init(void);
+
+bms_error_t bsp_i2c_probe(uint8_t dev_addr, uint32_t trials, uint32_t timeout_ms);
 
 /* 通用读写：dev_addr 为 7-bit 地址；reg 仅在 reg_len > 0 时有效 */
 bms_error_t bsp_i2c_write(uint8_t dev_addr,
